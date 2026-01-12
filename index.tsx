@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 
 // --- Types ---
@@ -74,6 +73,20 @@ const RECIPES: FilmRecipe[] = [
     ]
   },
   {
+    id: 'superia-400',
+    name: 'Fujifilm Superia 400',
+    brand: 'fuji',
+    reason: 'The legendary "Fourth Color Layer" film. Incredible reds and punchy contrast.',
+    description: 'A favorite everyday color negative film known for its versatility and vibrant palette.',
+    perceivedGear: '35mm SLR | 50mm f/1.4',
+    recipe: [
+      { tool: 'Tune Image', parameter: 'Contrast', value: '+20', description: 'Capture the deep Fuji punch.' },
+      { tool: 'Tune Image', parameter: 'Saturation', value: '+15', description: 'Vivid color reproduction.' },
+      { tool: 'White Balance', parameter: 'Tint', value: '+10 (Green)', description: 'Classic Fuji green bias in mid-tones.' },
+      { tool: 'Grainy Film', parameter: 'Style B03', value: 'Grain: 35', description: 'Balanced 400-speed grain texture.' }
+    ]
+  },
+  {
     id: 'ektar-h35',
     name: 'Kodak Ektar H35',
     brand: 'kodak',
@@ -102,6 +115,76 @@ const RECIPES: FilmRecipe[] = [
     ]
   },
   {
+    id: 'vista-400',
+    name: 'Agfa Vista 400',
+    brand: 'agfa',
+    reason: 'Known for its punchy reds and bright blues. Fun, saturated summer vibes.',
+    description: 'A retired consumer favorite known for high contrast and vivid, happy colors.',
+    perceivedGear: 'Agfa Optima | 40mm f/2.8',
+    recipe: [
+      { tool: 'Tune Image', parameter: 'Contrast', value: '+25', description: 'Sharp, punchy tonal range.' },
+      { tool: 'Tune Image', parameter: 'Saturation', value: '+30', description: 'Vivid, iconic Agfa reds.' },
+      { tool: 'Grainy Film', parameter: 'Style L02', value: 'Grain: 40', description: 'Authentic consumer color grain.' },
+      { tool: 'Curves', parameter: 'Vibrant Highlights', value: 'S-Curve', description: 'Pushing the dynamic range.', curvePoints: [{x:0,y:0},{x:20,y:15},{x:80,y:90},{x:100,y:100}] }
+    ]
+  },
+  {
+    id: 'portra-800',
+    name: 'Kodak Portra 800',
+    brand: 'kodak',
+    reason: 'High speed for low light. Rich, saturated colors and beautiful warm shadows.',
+    description: 'The faster, grainier sibling of Portra 400 with enhanced saturation.',
+    perceivedGear: '35mm SLR | 50mm f/1.2',
+    recipe: [
+      { tool: 'Tune Image', parameter: 'Warmth', value: '+22', description: 'Heavy golden-hour bias.' },
+      { tool: 'Tune Image', parameter: 'Saturation', value: '+18', description: 'Richer color than 400 variant.' },
+      { tool: 'Grainy Film', parameter: 'Style L05', value: 'Grain: 55', description: 'Noticeable high-speed grain.' },
+      { tool: 'Curves', parameter: 'Warm Shadows', value: 'Lifted Red Channel', description: 'Warmth in the darks.', curvePoints: [{x:0,y:5},{x:50,y:50},{x:100,y:100}] }
+    ]
+  },
+  {
+    id: 'pan-f-50',
+    name: 'Ilford Pan F Plus 50',
+    brand: 'ilford',
+    reason: 'Ultra fine grain. High contrast and incredible detail for architectural shots.',
+    description: 'A slow-speed black and white film for maximum resolution and deep blacks.',
+    perceivedGear: 'Leica M6 | 50mm Summicron',
+    recipe: [
+      { tool: 'Black & White', parameter: 'Preset: Contrast', value: 'Yellow Filter', description: 'Classic B&W separation.' },
+      { tool: 'Details', parameter: 'Sharpening', value: '+35', description: 'Enhance the ultra-fine detail.' },
+      { tool: 'Tune Image', parameter: 'Contrast', value: '+40', description: 'Inky, dramatic black points.' },
+      { tool: 'Curves', parameter: 'Hard Linear', value: 'Steepened mid-tones', description: 'Punchy grays.', curvePoints: [{x:10,y:0},{x:50,y:50},{x:90,y:100}] }
+    ]
+  },
+  {
+    id: 'natura-1600',
+    name: 'Fujifilm Natura 1600',
+    brand: 'fuji',
+    reason: 'Soft, pastel tones in high-speed film. Unique green/purple shadow shifts.',
+    description: 'A rare high-speed film known for beautiful skin tones and low contrast.',
+    perceivedGear: 'Fuji Natura Classica | 28mm f/1.9',
+    recipe: [
+      { tool: 'Tune Image', parameter: 'Brightness', value: '+10', description: 'Airy, low-light feel.' },
+      { tool: 'Tune Image', parameter: 'Contrast', value: '-15', description: 'Softer tonal transitions.' },
+      { tool: 'Grainy Film', parameter: 'Style B04', value: 'Grain: 70', description: 'Massive, soft high-speed grain.' },
+      { tool: 'Curves', parameter: 'Shadow Tint', value: 'Lifted Green/Blue', description: 'Pastel shadow cast.', curvePoints: [{x:0,y:15},{x:50,y:50},{x:100,y:100}] }
+    ]
+  },
+  {
+    id: 'polaroid-600',
+    name: 'Polaroid 600',
+    brand: 'polaroid',
+    reason: 'Instant nostalgia. High contrast, faded blacks, and dreamy softness.',
+    description: 'The classic instant film look with characteristic color shifts and chemical effects.',
+    perceivedGear: 'Polaroid Sun 660 AF',
+    recipe: [
+      { tool: 'Vintage', parameter: 'Style 2', value: 'Strength: 45', description: 'Base instant film color shift.' },
+      { tool: 'Tune Image', parameter: 'Contrast', value: '+30', description: 'Steep instant film contrast.' },
+      { tool: 'Vignette', parameter: 'Outer Brightness', value: '-40', description: 'Classic frame falloff.' },
+      { tool: 'Curves', parameter: 'Faded Blacks', value: 'Raised Black Point', description: 'Chemical fade.', curvePoints: [{x:0,y:20},{x:30,y:35},{x:100,y:100}] }
+    ]
+  },
+  {
     id: 'lomo-classic',
     name: 'Lomography Classic Color',
     brand: 'lomo',
@@ -127,105 +210,6 @@ const RECIPES: FilmRecipe[] = [
       { tool: 'Grainy Film', parameter: 'Style L05', value: 'Grain: 95', description: 'Extremely heavy, textural grain.' },
       { tool: 'Tune Image', parameter: 'Contrast', value: '+45', description: 'High-speed film has very little mid-tone detail.' },
       { tool: 'Curves', parameter: 'High Speed Fade', value: 'Lifted Shadows', description: 'Greyed blacks to show shadow noise.', curvePoints: [{x:0,y:12},{x:40,y:40},{x:100,y:100}] }
-    ]
-  },
-  {
-    id: 'velvia-50',
-    name: 'Fujifilm Velvia 50',
-    brand: 'fuji',
-    reason: 'Vivid landscapes and nature. High saturation and deep contrast.',
-    description: 'The legendary slide film that redefined vibrant landscape photography.',
-    perceivedGear: 'Large Format | 90mm Wide',
-    recipe: [
-      { tool: 'Tune Image', parameter: 'Saturation', value: '+45', description: 'Aggressive color boosting.' },
-      { tool: 'Tune Image', parameter: 'Contrast', value: '+20', description: 'Deepen the blacks for punch.' },
-      { tool: 'Details', parameter: 'Structure', value: '+18', description: 'Enhance micro-details in nature.' },
-      { tool: 'White Balance', parameter: 'Tint', value: '+12 (Magenta)', description: 'Typical Fuji magenta bias.' },
-      { tool: 'Curves', parameter: 'Contrast', value: 'Steepened', description: 'Crush the shadows slightly.', curvePoints: [{x:5,y:0},{x:50,y:50},{x:95,y:100}] }
-    ]
-  },
-  {
-    id: 'tri-x-400',
-    name: 'Kodak Tri-X 400',
-    brand: 'kodak',
-    reason: 'Grit and soul. High contrast B&W for street photography.',
-    description: 'Synonymous with Magnum photojournalism and grainy street aesthetics.',
-    perceivedGear: '35mm Rangefinder | 35mm f/2',
-    recipe: [
-      { tool: 'Black & White', parameter: 'Preset', value: 'Contrast (Yellow Filter)', description: 'Maximum tonal separation.' },
-      { tool: 'Tune Image', parameter: 'Contrast', value: '+30', description: 'Inky blacks and bright whites.' },
-      { tool: 'Grainy Film', parameter: 'Grain', value: '65 (Style X04)', description: 'Heavy, organic film grit.' },
-      { tool: 'Curves', parameter: 'Black Point', value: 'Lifted', description: 'Vintage fade in the deepest shadows.', curvePoints: [{x:0,y:5},{x:20,y:10},{x:80,y:90},{x:100,y:100}] }
-    ]
-  },
-  {
-    id: 'cinestill-800t',
-    name: 'Cinestill 800T',
-    brand: 'cine',
-    reason: 'Cinematic night scenes. Red halation and tungsten balance.',
-    description: 'Movie film adapted for stills, known for its distinct night-time glow.',
-    perceivedGear: '35mm SLR | 50mm f/1.4',
-    recipe: [
-      { tool: 'White Balance', parameter: 'Temperature', value: '-35', description: 'Cool down for the tungsten look.' },
-      { tool: 'Glamour Glow', parameter: 'Glow Strength', value: '+25 (Style 3)', description: 'Soft bloom around highlights.' },
-      { tool: 'Grainy Film', parameter: 'Grain', value: '30 (Style L03)', description: 'High-speed cinematic grain.' },
-      { tool: 'Curves', parameter: 'Red Channel', value: 'Raised Highlights', description: 'Create red halation around lights.', curvePoints: [{x:0,y:0},{x:80,y:80},{x:95,y:100},{x:100,y:100}] }
-    ]
-  },
-  {
-    id: 'hp5-plus',
-    name: 'Ilford HP5 Plus',
-    brand: 'ilford',
-    reason: 'Versatile and classic. Smooth B&W for every situation.',
-    description: 'The reliable workhorse of black and white photography.',
-    perceivedGear: '35mm SLR | 50mm Prime',
-    recipe: [
-      { tool: 'Black & White', parameter: 'Style', value: 'Neutral', description: 'A flat starting point for range.' },
-      { tool: 'Tune Image', parameter: 'Contrast', value: '+15', description: 'Gentle punch.' },
-      { tool: 'Details', parameter: 'Structure', value: '+10', description: 'Maintain sharpness.' },
-      { tool: 'Grainy Film', parameter: 'Grain', value: '45 (Style B01)', description: 'Noticeable but elegant Ilford grain.' }
-    ]
-  },
-  {
-    id: 'gold-200',
-    name: 'Kodak Gold 200',
-    brand: 'kodak',
-    reason: 'Nostalgic family photos. Warm yellows and saturated reds.',
-    description: 'The quintessence of amateur vacation snapshots from the 90s.',
-    perceivedGear: 'Point & Shoot | 35mm Fixed',
-    recipe: [
-      { tool: 'Tune Image', parameter: 'Warmth', value: '+28', description: 'Sunny, friendly glow.' },
-      { tool: 'Tune Image', parameter: 'Saturation', value: '+15', description: 'Vibrant consumer colors.' },
-      { tool: 'Curves', parameter: 'Warm Lift', value: 'Mid-tones', description: 'Pushing yellows.', curvePoints: [{x:0,y:0},{x:40,y:45},{x:60,y:70},{x:100,y:100}] },
-      { tool: 'Vintage', parameter: 'Style Strength', value: '35 (Style 5)', description: 'A slight color unified wash.' }
-    ]
-  },
-  {
-    id: 'e100',
-    name: 'Kodak Ektachrome E100',
-    brand: 'kodak',
-    reason: 'True-to-life colors. Brilliant blues and neutral highlights.',
-    description: 'The modern return of the finest-grain slide film.',
-    perceivedGear: '35mm SLR | 35mm Prime',
-    recipe: [
-      { tool: 'Tune Image', parameter: 'Ambiance', value: '+15', description: 'Dynamic range recovery.' },
-      { tool: 'White Balance', parameter: 'Temperature', value: '-8', description: 'Crisp, clean neutrals.' },
-      { tool: 'Curves', parameter: 'Blue Channel', value: 'Lifted Highlights', description: 'Deep, clear skies.', curvePoints: [{x:0,y:0},{x:50,y:50},{x:85,y:95},{x:100,y:100}] },
-      { tool: 'Details', parameter: 'Sharpening', value: '+20', description: 'Pin-sharp grainless look.' }
-    ]
-  },
-  {
-    id: 'monochrom',
-    name: 'Leica Monochrom',
-    brand: 'lomo',
-    reason: 'Pure digital luxury. Rich grays and incredible tonal depth.',
-    description: 'Emulating the specialized sensor that only captures light, no color.',
-    perceivedGear: 'Leica M11 Monochrom',
-    recipe: [
-      { tool: 'Black & White', parameter: 'Style', value: 'Neutral (No Filter)', description: 'Full spectrum capture.' },
-      { tool: 'Tune Image', parameter: 'Ambiance', value: '+45', description: 'Maximize tonal range.' },
-      { tool: 'Curves', parameter: 'Linearity', value: 'Straight Curve', description: 'Natural gray graduation.', curvePoints: [{x:0,y:0},{x:50,y:50},{x:100,y:100}] },
-      { tool: 'Details', parameter: 'Structure', value: '+12', description: 'Subtle micro-detail.' }
     ]
   }
 ];
@@ -346,7 +330,7 @@ const App: React.FC = () => {
           <button onClick={cycleTheme} className={styles.btn}>
             Switch Theme: {theme.toUpperCase()}
           </button>
-          <div className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40 hidden sm:block">Edition 2025-B</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40 hidden sm:block">Edition 2025-C</div>
         </div>
       </nav>
 
@@ -400,11 +384,11 @@ const App: React.FC = () => {
             <div className={`p-4 grid grid-cols-3 gap-2 border-y ${theme === 'newspaper' ? 'border-black' : 'border-white/10'}`}>
               <div className="text-center">
                  <div className="text-[8px] uppercase font-black opacity-40">Format</div>
-                 <div className="text-[10px] font-bold truncate">{currentRecipe.perceivedGear.split('|')[0]}</div>
+                 <div className="text-[10px] font-bold truncate">{currentRecipe.perceivedGear.split('|')[0] || 'N/A'}</div>
               </div>
               <div className="text-center border-x border-current/10">
                  <div className="text-[8px] uppercase font-black opacity-40">Glass</div>
-                 <div className="text-[10px] font-bold truncate">{currentRecipe.perceivedGear.split('|')[1]}</div>
+                 <div className="text-[10px] font-bold truncate">{currentRecipe.perceivedGear.split('|')[1] || 'N/A'}</div>
               </div>
               <div className="text-center">
                  <div className="text-[8px] uppercase font-black opacity-40">Recipe</div>
@@ -443,5 +427,9 @@ const App: React.FC = () => {
   );
 };
 
-const root = ReactDOM.createRoot(document.getElementById('root')!);
-root.render(<App />);
+// Removed non-null assertion (!) for browser-native script compatibility
+const container = document.getElementById('root');
+if (container) {
+  const root = ReactDOM.createRoot(container);
+  root.render(<App />);
+}
