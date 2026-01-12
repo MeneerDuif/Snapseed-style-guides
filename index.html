@@ -29,29 +29,485 @@
         .no-print { display: none !important; }
         body { background: white !important; color: black !important; }
       }
-      /* Newspaper theme specific column layout for desktop */
-      .newspaper-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        border-top: 2px solid #1a1a1a;
-        padding-top: 1rem;
-      }
     </style>
-    <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@19.0.0",
-    "react-dom": "https://esm.sh/react-dom@19.0.0",
-    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/"
-  }
-}
-</script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="./index.tsx"></script>
+
+    <script type="module">
+      import React, { useState, useMemo } from 'https://esm.sh/react@19.0.0';
+      import ReactDOM from 'https://esm.sh/react-dom@19.0.0/client';
+
+      const RECIPES = [
+        {
+          id: 'portra-400',
+          name: 'Kodak Portra 400',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'Warm skin tones & pastel highlights.',
+          description: 'The pro standard for portraits. Warm, versatile, and iconic.',
+          perceivedGear: 'Medium Format | 80mm f/2.8',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Warmth', value: '+12', description: 'Classic Kodak gold.' },
+            { tool: 'Tune Image', parameter: 'Ambiance', value: '+35', description: 'Shadow recovery.' },
+            { tool: 'Curves', parameter: 'Soft S', value: 'Gentle Roll-off', curvePoints: [{x:0,y:0},{x:25,y:30},{x:50,y:50},{x:75,y:65},{x:100,y:95}] }
+          ]
+        },
+        {
+          id: 'tri-x-400',
+          name: 'Kodak Tri-X 400',
+          type: 'bw',
+          brand: 'kodak',
+          reason: 'High contrast B&W grit. Street legend.',
+          description: 'The soul of street photography. Gritty, punchy, and emotional.',
+          perceivedGear: '35mm Rangefinder | 35mm f/2',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Filter', value: 'Yellow', description: 'Classic contrast.' },
+            { tool: 'Grainy Film', parameter: 'Style', value: 'X04', description: 'Heavy organic grain.' },
+            { tool: 'Curves', parameter: 'Black Fade', value: 'Raised Lift', curvePoints: [{x:0,y:5},{x:20,y:10},{x:80,y:90},{x:100,y:100}] }
+          ]
+        },
+        {
+          id: 'hp5-plus',
+          name: 'Ilford HP5 Plus',
+          type: 'bw',
+          brand: 'ilford',
+          reason: 'Flexible B&W. Smooth tones.',
+          description: 'The workhorse of B&W. Forgiving latitude and great midtones.',
+          perceivedGear: '35mm SLR | 50mm Prime',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Style', value: 'Neutral', description: 'Even tones.' },
+            { tool: 'Grainy Film', parameter: 'Grain', value: '45 (B01)', description: 'Classic Ilford texture.' }
+          ]
+        },
+        {
+          id: 'ektachrome-e100',
+          name: 'Kodak Ektachrome E100',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'Vivid color slide. Fine grain and clean whites.',
+          description: 'The legendary chrome look. Deep blues and natural contrast.',
+          perceivedGear: '35mm SLR | 50mm f/1.4',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Contrast', value: '+25', description: 'Sharp slide film look.' },
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+20', description: 'Vivid, true-to-life color.' },
+            { tool: 'Curves', parameter: 'Punchy', value: 'Steep S-Curve', curvePoints: [{x:0,y:0},{x:20,y:10},{x:50,y:50},{x:80,y:90},{x:100,y:100}] }
+          ]
+        },
+        {
+          id: 'pan-f-50',
+          name: 'Ilford Pan F Plus 50',
+          type: 'bw',
+          brand: 'ilford',
+          reason: 'Ultra-fine grain. High contrast B&W.',
+          description: 'A slow film for maximum detail and resolution. Inky blacks.',
+          perceivedGear: '35mm SLR | 50mm Summicron',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Preset', value: 'Contrast', description: 'Crisp blacks and whites.' },
+            { tool: 'Details', parameter: 'Sharpening', value: '+40', description: 'Mimic 50 ISO resolution.' },
+            { tool: 'Tune Image', parameter: 'Contrast', value: '+30', description: 'Punchy architecture look.' }
+          ]
+        },
+        {
+          id: 'cinestill-800t',
+          name: 'Cinestill 800T',
+          type: 'color',
+          brand: 'cine',
+          reason: 'Cinematic night vibes. Halation.',
+          description: 'Movie film for stills. Tungsten balanced with red highlight glows.',
+          perceivedGear: '35mm SLR | 50mm f/1.4',
+          recipe: [
+            { tool: 'White Balance', parameter: 'Temp', value: '-35', description: 'Cool Tungsten look.' },
+            { tool: 'Glamour Glow', parameter: 'Glow', value: '25', description: 'Red halation effect.' },
+            { tool: 'Curves', parameter: 'Red Lift', value: 'High Highlights', curvePoints: [{x:0,y:0},{x:80,y:80},{x:95,y:100},{x:100,y:100}] }
+          ]
+        },
+        {
+          id: 'superia-400',
+          name: 'Fuji Superia 400',
+          type: 'color',
+          brand: 'fuji',
+          reason: 'Everyday colors. Cyan-biased green layers.',
+          description: 'The budget favorite. Known for its "Fourth Color Layer" technology.',
+          perceivedGear: '35mm SLR | 35mm Prime',
+          recipe: [
+            { tool: 'White Balance', parameter: 'Tint', value: '+10', description: 'Green shadow bias.' },
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+15', description: 'Consumer punch.' },
+            { tool: 'Grainy Film', parameter: 'Style', value: 'B03', description: 'Versatile 400 grain.' }
+          ]
+        },
+        {
+          id: 'acros-100',
+          name: 'Fuji Neopan Acros 100',
+          type: 'bw',
+          brand: 'fuji',
+          reason: 'Fine grain, high detail B&W.',
+          description: 'Modern B&W with incredible sharpness and rich, smooth grays.',
+          perceivedGear: '35mm SLR | 50mm f/1.8',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Contrast', value: 'High', description: 'Sharp tonal separation.' },
+            { tool: 'Details', parameter: 'Sharpening', value: '+25', description: 'Fine grain resolution.' }
+          ]
+        },
+        {
+          id: 'provia-100f',
+          name: 'Fuji Provia 100F',
+          type: 'color',
+          brand: 'fuji',
+          reason: 'Neutral color slide. The professional standard.',
+          description: 'Most faithful color reproduction of any film. Clean and crisp.',
+          perceivedGear: 'Medium Format | 100mm f/2.8',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Ambiance', value: '+15', description: 'Natural dynamic range.' },
+            { tool: 'White Balance', parameter: 'Temp', value: '-5', description: 'Neutral color temperature.' },
+            { tool: 'Details', parameter: 'Structure', value: '+10', description: 'Clean negative detail.' }
+          ]
+        },
+        {
+          id: 't-max-100',
+          name: 'Kodak T-Max 100',
+          type: 'bw',
+          brand: 'kodak',
+          reason: 'The sharpest B&W. Tabular grain technology.',
+          description: 'Extreme resolution. Perfect for fine art and landscapes.',
+          perceivedGear: '35mm SLR | 50mm f/1.8',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Neutral', value: 'Balanced', description: 'Clean gray tones.' },
+            { tool: 'Details', parameter: 'Sharpening', value: '+35', description: 'Enhance T-grain detail.' },
+            { tool: 'Tune Image', parameter: 'Brightness', value: '+5', description: 'Clear whites.' }
+          ]
+        },
+        {
+          id: 'vista-400',
+          name: 'Agfa Vista 400',
+          type: 'color',
+          brand: 'agfa',
+          reason: 'Punchy reds. Saturated "Happy" colors.',
+          description: 'The "dollar store" legend. Known for intense primary colors.',
+          perceivedGear: 'Point & Shoot | 35mm Fixed',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+30', description: 'Vivid primary pop.' },
+            { tool: 'Tune Image', parameter: 'Contrast', value: '+15', description: 'High-energy punch.' },
+            { tool: 'Curves', parameter: 'Red Midtones', value: 'Lifted', curvePoints: [{x:0,y:0},{x:50,y:55},{x:100,y:100}] }
+          ]
+        },
+        {
+          id: 'fomapan-400',
+          name: 'Fomapan 400 Action',
+          type: 'bw',
+          brand: 'foma',
+          reason: 'Moody Eastern European look. Low-cost grit.',
+          description: 'Classic old-school B&W. Gritty, moody shadows and high grain.',
+          perceivedGear: '35mm SLR | 50mm f/2',
+          recipe: [
+            { tool: 'Grainy Film', parameter: 'Style', value: 'X03', description: 'Gritty texture.' },
+            { tool: 'Tune Image', parameter: 'Shadows', value: '-20', description: 'Crushed blacks.' },
+            { tool: 'Curves', parameter: 'Linear', value: 'High Contrast', curvePoints: [{x:0,y:0},{x:30,y:15},{x:70,y:85},{x:100,y:100}] }
+          ]
+        },
+        {
+          id: 'lomography-800',
+          name: 'Lomography Color 800',
+          type: 'color',
+          brand: 'lomo',
+          reason: 'High speed, high punch. Saturated nighttime color.',
+          description: 'Vibrant, warm, and grainy. Excellent for low light situations.',
+          perceivedGear: '35mm SLR | 50mm f/1.2',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+25', description: 'Vivid nightlife colors.' },
+            { tool: 'Vintage', parameter: 'Style', value: '2', description: 'Lomo color shift.' },
+            { tool: 'Grainy Film', parameter: 'Grain', value: '55', description: 'Fast film texture.' }
+          ]
+        },
+        {
+          id: 'delta-400',
+          name: 'Ilford Delta 400',
+          type: 'bw',
+          brand: 'ilford',
+          reason: 'Modern high-tech B&W grain. Professional look.',
+          description: 'Smooth, sharp, and modern. A sophisticated professional alternative to HP5.',
+          perceivedGear: '35mm SLR | 50mm Prime',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Style', value: 'Neutral', description: 'Smooth transitions.' },
+            { tool: 'Tune Image', parameter: 'Contrast', value: '+10', description: 'Professional punch.' },
+            { tool: 'Grainy Film', parameter: 'Style', value: 'L01', description: 'Clean grain.' }
+          ]
+        },
+        {
+          id: 'portra-800',
+          name: 'Kodak Portra 800',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'Incredible low light skin tones. Warm shadows.',
+          description: 'The faster, grainier sibling of Portra 400. Beautiful for night sessions.',
+          perceivedGear: 'Medium Format | 80mm f/1.9',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Warmth', value: '+20', description: 'Sunset gold shadows.' },
+            { tool: 'Grainy Film', parameter: 'Style', value: 'L05', description: 'High-speed texture.' },
+            { tool: 'Tune Image', parameter: 'Ambiance', value: '+25', description: 'Preserve skin detail.' }
+          ]
+        },
+        {
+          id: 'polaroid-600',
+          name: 'Polaroid 600',
+          type: 'color',
+          brand: 'polaroid',
+          reason: 'Instant nostalgia. Faded blacks and soft focus.',
+          description: 'The iconic instant film look. Dreamy, chemically shifted colors.',
+          perceivedGear: 'Polaroid 600 Box Camera',
+          recipe: [
+            { tool: 'Vintage', parameter: 'Style', value: '4', description: 'Chemical fade.' },
+            { tool: 'Curves', parameter: 'Black Point', value: 'Lifted', curvePoints: [{x:0,y:20},{x:30,y:40},{x:100,y:100}] },
+            { tool: 'Details', parameter: 'Structure', value: '-15', description: 'Instant film softness.' }
+          ]
+        },
+        {
+          id: 't-max-400',
+          name: 'Kodak T-Max 400',
+          type: 'bw',
+          brand: 'kodak',
+          reason: 'Tabular grain. Extremely sharp B&W.',
+          description: 'Modern B&W science. Perfect for architectural and high-detail shots.',
+          perceivedGear: '35mm SLR | 35mm Prime',
+          recipe: [
+            { tool: 'Black & White', parameter: 'Preset', value: 'Contrast', description: 'Clean separation.' },
+            { tool: 'Details', parameter: 'Structure', value: '+20', description: 'Enhance T-grain detail.' }
+          ]
+        },
+        {
+          id: 'aerochrome',
+          name: 'Kodak Aerochrome',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'False color infrared. Red foliage.',
+          description: 'Famous infrared film that turns greens into vibrant magentas and reds.',
+          perceivedGear: '35mm SLR | 28mm Wide',
+          recipe: [
+            { tool: 'Curves', parameter: 'Red/Green Swap', value: 'Inverted Channels', description: 'False color IR shift.', curvePoints: [{x:0,y:100},{x:100,y:0}] },
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+50', description: 'Surreal intensity.' }
+          ]
+        },
+        {
+          id: 'gold-200',
+          name: 'Kodak Gold 200',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'Nostalgic vacation warmth.',
+          description: 'The "yellow box" film. Warm, saturated, and consumer-grade perfection.',
+          perceivedGear: 'Point & Shoot | 35mm Fixed',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Warmth', value: '+28', description: 'Golden glow.' },
+            { tool: 'Vintage', parameter: 'Style 5', value: '35', description: 'Color unify.' }
+          ]
+        },
+        {
+          id: 'delta-3200',
+          name: 'Ilford Delta 3200',
+          type: 'bw',
+          brand: 'ilford',
+          reason: 'Gritty high-speed B&W.',
+          description: 'Massive grain, dramatic contrast. Perfect for dark clubs and night streets.',
+          perceivedGear: '35mm SLR | 50mm f/1.2',
+          recipe: [
+            { tool: 'Grainy Film', parameter: 'Grain', value: '95', description: 'Maximum texture.' },
+            { tool: 'Tune Image', parameter: 'Contrast', value: '+45', description: 'Sooty blacks.' }
+          ]
+        },
+        {
+          id: 'velvia-50',
+          name: 'Fuji Velvia 50',
+          type: 'color',
+          brand: 'fuji',
+          reason: 'Vivid landscapes. Deep greens.',
+          description: 'The king of landscape slide films. Explosive saturation.',
+          perceivedGear: 'Large Format | 90mm Wide',
+          recipe: [
+            { tool: 'Tune Image', parameter: 'Saturation', value: '+45', description: 'Vivid colors.' },
+            { tool: 'White Balance', parameter: 'Tint', value: '+10', description: 'Fuji Magenta bias.' }
+          ]
+        },
+        {
+          id: 'ektar-h35',
+          name: 'Kodak Ektar H35',
+          type: 'color',
+          brand: 'kodak',
+          reason: 'Lo-fi half-frame nostalgia.',
+          description: 'Plastic lens look. Heavy vignetting and lo-fi grain.',
+          perceivedGear: 'Ektar H35 Half Frame',
+          recipe: [
+            { tool: 'Vignette', parameter: 'Outer', value: '-65', description: 'Lens light falloff.' },
+            { tool: 'Details', parameter: 'Structure', value: '-20', description: 'Plastic lens softness.' }
+          ]
+        }
+      ];
+
+      const themeStyles = {
+        newspaper: {
+          wrapper: 'bg-[#f4f1ea] text-[#1a1a1a] font-serif',
+          card: 'border-2 border-[#1a1a1a] bg-transparent shadow-[4px_4px_0px_#1a1a1a]',
+          accent: 'text-[#8b0000]',
+          btn: 'bg-[#1a1a1a] text-white font-bold px-4 py-2 hover:bg-[#333]',
+          title: 'font-serif font-black uppercase tracking-tighter italic border-b-4 border-black',
+          tag: 'border border-black px-2 py-0.5 text-[10px] uppercase font-bold',
+          sidebar: 'border-l-2 border-[#1a1a1a] bg-[#ebe7df]'
+        },
+        amoled: {
+          wrapper: 'bg-[#000000] text-[#ffffff] font-sans',
+          card: 'border border-[#ffffff] bg-black shadow-none',
+          accent: 'text-[#ffffff]',
+          btn: 'bg-[#ffffff] text-black font-black px-4 py-2 hover:bg-neutral-200',
+          title: 'font-sans font-black uppercase tracking-widest',
+          tag: 'border border-white/40 px-2 py-0.5 text-[10px] uppercase font-mono',
+          sidebar: 'border-l border-white/20 bg-black'
+        },
+        classic: {
+          wrapper: 'bg-[#0a0a0a] text-[#f5f5f5] font-sans',
+          card: 'border border-white/10 bg-white/[0.02] shadow-2xl backdrop-blur-sm',
+          accent: 'text-amber-500',
+          btn: 'bg-amber-500 text-black font-bold px-4 py-2 hover:bg-amber-400',
+          title: 'font-sans font-black uppercase tracking-tight',
+          tag: 'bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 text-[10px] uppercase font-black',
+          sidebar: 'border-l border-white/5 bg-neutral-900/50'
+        }
+      };
+
+      const CurveVisualizer = ({ points, theme }) => {
+        const sorted = useMemo(() => [...points].sort((a, b) => a.x - b.x), [points]);
+        const color = theme === 'newspaper' ? '#1a1a1a' : theme === 'amoled' ? '#ffffff' : '#f59e0b';
+        return React.createElement('div', { className: `mt-3 relative w-full aspect-square rounded-lg overflow-hidden border ${theme === 'newspaper' ? 'border-black/20' : 'border-white/10'}` }, [
+          React.createElement('div', { key: 'grid', className: "absolute inset-0 grid grid-cols-4 grid-rows-4 opacity-10" }, 
+            [...Array(3)].map((_, i) => React.createElement(React.Fragment, { key: i }, [
+              React.createElement('div', { key: `v-${i}`, className: "border-r border-current h-full", style: { left: `${(i+1)*25}%`, position: 'absolute' } }),
+              React.createElement('div', { key: `h-${i}`, className: "border-b border-current w-full", style: { top: `${(i+1)*25}%`, position: 'absolute' } })
+            ]))
+          ),
+          React.createElement('svg', { key: 'svg', className: "absolute inset-0 w-full h-full", viewBox: "0 0 100 100", preserveAspectRatio: "none" }, [
+            React.createElement('path', {
+              key: 'line',
+              d: `M ${sorted[0]?.x ?? 0} ${100 - (sorted[0]?.y ?? 0)} ${sorted.slice(1).map(p => `L ${p.x} ${100 - p.y}`).join(' ')}`,
+              fill: "none",
+              stroke: color,
+              strokeWidth: "3",
+              strokeLinecap: "round",
+              strokeLinejoin: "round"
+            }),
+            sorted.map((p, i) => React.createElement('circle', { key: i, cx: p.x, cy: 100 - p.y, r: "3", fill: color }))
+          ])
+        ]);
+      };
+
+      const RecipeCard = ({ setting, theme }) => {
+        const isCurves = setting.tool.toLowerCase().includes('curves');
+        const styles = themeStyles[theme];
+        return React.createElement('div', { className: `flex flex-col p-4 rounded-xl transition-all ${styles.card}` }, [
+          React.createElement('div', { key: 'head', className: "flex items-center justify-between mb-2" }, [
+            React.createElement('span', { className: `text-[9px] font-black uppercase tracking-wider ${styles.accent}` }, setting.tool),
+            React.createElement('span', { className: `text-[10px] font-bold px-2 py-0.5 rounded border ${theme === 'newspaper' ? 'border-black text-black' : 'border-white/20 text-white'}` }, setting.value)
+          ]),
+          React.createElement('h4', { key: 'title', className: "text-xs font-bold mb-1 uppercase tracking-tight" }, setting.parameter),
+          React.createElement('p', { key: 'desc', className: "text-[10px] opacity-60 leading-tight italic" }, setting.description),
+          isCurves && setting.curvePoints && React.createElement(CurveVisualizer, { key: 'vis', points: setting.curvePoints, theme: theme })
+        ]);
+      };
+
+      const App = () => {
+        const [theme, setTheme] = useState('newspaper');
+        const [filter, setFilter] = useState('all');
+        const [selectedId, setSelectedId] = useState(RECIPES[0].id);
+
+        const filteredRecipes = useMemo(() => {
+          if (filter === 'all') return RECIPES;
+          return RECIPES.filter(r => r.type === filter);
+        }, [filter]);
+
+        const currentRecipe = useMemo(() => RECIPES.find(r => r.id === selectedId) || RECIPES[0], [selectedId]);
+        const styles = themeStyles[theme];
+
+        return React.createElement('div', { className: `min-h-screen transition-all duration-300 ${styles.wrapper}` }, [
+          // Nav
+          React.createElement('nav', { key: 'nav', className: `border-b px-6 py-4 flex flex-col md:flex-row justify-between items-center sticky top-0 z-50 backdrop-blur-md gap-4 ${theme === 'newspaper' ? 'border-black bg-[#f4f1ea]' : theme === 'amoled' ? 'border-white/20 bg-black' : 'border-white/10 bg-neutral-950/80'}` }, [
+            React.createElement('div', { key: 'logo', className: "flex items-center gap-3" }, [
+              theme === 'newspaper' 
+                ? React.createElement('div', { className: "text-2xl font-black italic tracking-tighter border-b-4 border-black" }, "The Snapseed Gazette")
+                : React.createElement('h1', { className: styles.title }, ["SnapStyle ", React.createElement('span', { key: 'acc', className: styles.accent }, "Manual")])
+            ]),
+            React.createElement('div', { key: 'filters', className: "flex items-center gap-2" }, [
+              ['all', 'All'], ['color', 'Color'], ['bw', 'B&W']
+            ].map(([val, label]) => React.createElement('button', {
+              key: val,
+              onClick: () => setFilter(val),
+              className: `px-3 py-1 text-[10px] font-black uppercase tracking-widest border transition-all ${filter === val ? styles.btn : 'border-transparent opacity-40 hover:opacity-100'}`
+            }, label))),
+            React.createElement('div', { key: 'actions', className: "flex items-center gap-4 no-print" }, [
+              React.createElement('button', { key: 'btn', onClick: () => setTheme(theme === 'newspaper' ? 'amoled' : theme === 'amoled' ? 'classic' : 'newspaper'), className: styles.btn }, `Theme: ${theme.toUpperCase()}`)
+            ])
+          ]),
+
+          // Main
+          React.createElement('main', { key: 'main', className: "max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_420px] items-start" }, [
+            // Catalog
+            React.createElement('section', { key: 'left', className: "p-8 space-y-12" }, [
+              React.createElement('header', { key: 'header', className: "space-y-4" }, [
+                React.createElement('h2', { className: `text-6xl font-black tracking-tighter ${theme === 'newspaper' ? 'italic' : ''}` }, [
+                  "Famous ", React.createElement('br', { key: 'br' }), React.createElement('span', { key: 'acc', className: styles.accent }, "Emulsions.")
+                ]),
+                React.createElement('p', { className: "text-lg opacity-60 max-w-lg leading-snug" }, "Replicate iconic film science in Snapseed. Select a recipe to view the manual sequence.")
+              ]),
+              React.createElement('div', { key: 'grid', className: "grid grid-cols-1 md:grid-cols-2 gap-4" }, 
+                filteredRecipes.map(recipe => React.createElement('button', {
+                  key: recipe.id,
+                  onClick: () => setSelectedId(recipe.id),
+                  className: `p-6 text-left transition-all relative overflow-hidden flex flex-col justify-between ${styles.card} ${selectedId === recipe.id ? 'ring-2 ring-current ring-offset-2 ring-offset-transparent' : 'opacity-80 hover:opacity-100'}`
+                }, [
+                  React.createElement('div', { key: 'top', className: "space-y-3" }, [
+                    React.createElement('div', { className: "flex justify-between items-center" }, [
+                      React.createElement('div', { className: "flex gap-2" }, [
+                        React.createElement('span', { className: styles.tag }, recipe.brand),
+                        React.createElement('span', { className: `${styles.tag} ${recipe.type === 'bw' ? 'bg-black text-white' : 'bg-red-500 text-white border-red-500'}` }, recipe.type === 'bw' ? 'B&W' : 'Color')
+                      ]),
+                      React.createElement('svg', { className: `w-4 h-4 transition-transform ${selectedId === recipe.id ? 'translate-x-1' : ''}`, fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" }, 
+                        React.createElement('path', { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M14 5l7 7m0 0l-7 7m7-7H3" })
+                      )
+                    ]),
+                    React.createElement('h3', { className: "text-2xl font-black uppercase tracking-tight" }, recipe.name),
+                    React.createElement('p', { className: "text-xs opacity-60 leading-tight" }, recipe.reason)
+                  ])
+                ]))
+              )
+            ]),
+
+            // Detail
+            React.createElement('section', { key: 'right', className: `lg:sticky lg:top-24 lg:h-[calc(100vh-100px)] overflow-y-auto p-8 border-l transition-all custom-scrollbar ${styles.sidebar}` }, [
+              React.createElement('div', { className: "space-y-10 pb-16" }, [
+                React.createElement('header', { key: 'h', className: "space-y-4" }, [
+                  React.createElement('div', { className: "flex gap-2" }, [
+                    React.createElement('span', { className: styles.tag }, "Technical breakdown"),
+                    React.createElement('span', { className: `${styles.tag} ${currentRecipe.type === 'bw' ? 'bg-black text-white' : 'bg-red-500 text-white border-red-500'}` }, currentRecipe.type === 'bw' ? 'B&W' : 'Color')
+                  ]),
+                  React.createElement('h2', { className: `text-4xl font-black tracking-tight ${theme === 'newspaper' ? 'italic' : ''}` }, currentRecipe.name),
+                  React.createElement('p', { className: "text-sm opacity-60 italic leading-relaxed" }, currentRecipe.description)
+                ]),
+                React.createElement('div', { key: 'meta', className: `p-4 grid grid-cols-3 gap-2 border-y ${theme === 'newspaper' ? 'border-black' : 'border-white/10'}` }, [
+                  ['Format', currentRecipe.perceivedGear.split('|')[0]],
+                  ['Glass', currentRecipe.perceivedGear.split('|')[1]],
+                  ['System', 'Manual']
+                ].map(([label, val]) => React.createElement('div', { key: label, className: "text-center" }, [
+                  React.createElement('div', { className: "text-[8px] uppercase font-black opacity-40" }, label),
+                  React.createElement('div', { className: "text-[10px] font-bold truncate" }, val)
+                ]))),
+                React.createElement('div', { key: 'steps', className: "space-y-4" }, [
+                  React.createElement('h3', { className: "text-xs font-black uppercase tracking-[0.2em] opacity-40" }, "Step Sequence"),
+                  currentRecipe.recipe.map((step, idx) => React.createElement(RecipeCard, { key: idx, setting: step, theme: theme }))
+                ]),
+                React.createElement('button', { key: 'print', onClick: () => window.print(), className: `no-print w-full py-4 text-xs font-black uppercase tracking-[0.3em] mt-8 ${styles.btn}` }, "Save to PDF")
+              ])
+            ])
+          ]),
+          React.createElement('footer', { key: 'f', className: "p-8 text-center text-[9px] font-black uppercase opacity-40" }, "SnapStyle Digital Archive &copy; 2025")
+        ]);
+      };
+
+      ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+    </script>
   </body>
 </html>
